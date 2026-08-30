@@ -1,0 +1,5 @@
+name: e11
+on: workflow_dispatch
+jobs:
+  call:
+    uses: pbkimdev/runtime-scheduler/.github/workflows/lab-linux-probe.yml@main

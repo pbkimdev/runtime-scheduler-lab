@@ -1,0 +1,68 @@
+name: e4c
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: which failure to simulate
+        required: true
+        default: pass
+        type: choice
+        options:
+          - pass
+          - workload_fail
+          - infra_fail
+
+jobs:
+  primary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      work_outcome: ${{ steps.report.outputs.work_outcome }}
+    steps:
+      - name: pre
+        if: inputs.mode == 'infra_fail'
+        run: |
+          echo "pre: simulating a job dying before the work step"
+          exit 1
+      - name: work
+        id: work
+        continue-on-error: true
+        run: |
+          if [ "${{ inputs.mode }}" = "workload_fail" ]; then
+            echo "work: failing the workload"
+            exit 1
+          fi
+          echo "work: ok"
+          exit 0
+      - name: report
+        id: report
+        if: always()
+        run: |
+          echo "work_outcome=${{ steps.work.outcome }}" >> "$GITHUB_OUTPUT"
+          echo "report: work_outcome=[${{ steps.work.outcome }}]"
+
+  fallback:
+    needs: primary
+    if: always() && needs.primary.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo "fallback RAN ImageOS=$ImageOS"
+
+  verdict:
+    needs: [primary, fallback]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          echo "VERDICT primary.result=${{ needs.primary.result }} primary.work_outcome=[${{ needs.primary.outputs.work_outcome }}] fallback.result=${{ needs.fallback.result }}"
+          if [ "${{ needs.primary.outputs.work_outcome }}" = "failure" ]; then
+            echo "verdict: workload failed"
+            exit 1
+          fi
+          if [ "${{ needs.primary.result }}" = "failure" ] && [ "${{ needs.fallback.result }}" != "success" ]; then
+            echo "verdict: primary died and fallback did not succeed"
+            exit 1
+          fi
+          echo "verdict: ok"

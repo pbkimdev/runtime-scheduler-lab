@@ -1,0 +1,56 @@
+name: e4a
+on: workflow_dispatch
+jobs:
+  # Graph 1: output is written, THEN the job fails.
+  a_sets_then_fails:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      x: ${{ steps.s.outputs.x }}
+    steps:
+      - id: s
+        run: echo "x=set" >> "$GITHUB_OUTPUT"
+      - run: exit 1
+
+  b:
+    needs: a_sets_then_fails
+    if: failure() && needs.a_sets_then_fails.outputs.x == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo "graph1 b RAN (output looked empty)"
+
+  c:
+    needs: a_sets_then_fails
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo "graph1 c x=[${{ needs.a_sets_then_fails.outputs.x }}]"
+
+  # Graph 2: the job fails BEFORE the output step runs.
+  a_fails_before_output:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      x: ${{ steps.s.outputs.x }}
+    steps:
+      - run: exit 1
+      - id: s
+        run: echo "x=set" >> "$GITHUB_OUTPUT"
+
+  b2:
+    needs: a_fails_before_output
+    if: failure() && needs.a_fails_before_output.outputs.x == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo "graph2 b2 RAN x=[${{ needs.a_fails_before_output.outputs.x }}]"
+
+  c2:
+    needs: a_fails_before_output
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo "graph2 c2 x=[${{ needs.a_fails_before_output.outputs.x }}]"

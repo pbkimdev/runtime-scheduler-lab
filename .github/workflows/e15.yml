@@ -1,0 +1,10 @@
+name: e15
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ${{ vars.RERUN_LABEL }}
+    timeout-minutes: 10
+    steps:
+      - run: |
+          echo "ImageOS=$ImageOS runner.name=${{ runner.name }}"
+          if [ "$ImageOS" = ubuntu22 ]; then exit 1; fi

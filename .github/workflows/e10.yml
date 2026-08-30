@@ -1,0 +1,11 @@
+name: e10
+on: [pull_request, workflow_dispatch]
+jobs:
+  probe:
+    runs-on: ${{ vars.TEST_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - run: |
+          echo "TEST_LABEL=[${{ vars.TEST_LABEL }}]"
+          echo "head_repo=${{ github.event.pull_request.head.repo.full_name }} fork=${{ github.event.pull_request.head.repo.fork }}"
+          echo "event=${{ github.event_name }} ImageOS=$ImageOS"

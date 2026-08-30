@@ -1,0 +1,31 @@
+name: e2
+on: workflow_dispatch
+jobs:
+  missing:
+    runs-on: ${{ vars.MISSING || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - run: echo "job=missing ImageOS=$ImageOS runner.name=${{ runner.name }} runner.os=${{ runner.os }} runner.arch=${{ runner.arch }}"
+
+  empty:
+    runs-on: ${{ vars.SET_TO_EMPTY || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - run: echo "job=empty ImageOS=$ImageOS runner.name=${{ runner.name }} runner.os=${{ runner.os }} runner.arch=${{ runner.arch }}"
+
+  label:
+    runs-on: ${{ vars.SET_TO_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - run: echo "job=label ImageOS=$ImageOS runner.name=${{ runner.name }} runner.os=${{ runner.os }} runner.arch=${{ runner.arch }}"
+
+  text:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          echo "SET_TO_LABEL_resolved=[${{ vars.SET_TO_LABEL || 'ubuntu-latest' }}]"
+          echo "MISSING_resolved=[${{ vars.MISSING || 'ubuntu-latest' }}]"
+          echo "SET_TO_EMPTY_resolved=[${{ vars.SET_TO_EMPTY || 'ubuntu-latest' }}]"
+          echo "raw_SET_TO_EMPTY=[${{ vars.SET_TO_EMPTY }}]"
+          echo "raw_MISSING=[${{ vars.MISSING }}]"

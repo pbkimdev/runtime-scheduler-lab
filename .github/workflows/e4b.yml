@@ -1,0 +1,30 @@
+name: e4b
+on: workflow_dispatch
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: exit 1
+
+  b:
+    needs: a
+    if: always() && needs.a.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo "b RAN result=${{ needs.a.result }}"
+
+  a_ok:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo "a_ok fine"
+
+  b_ok:
+    needs: a_ok
+    if: always() && needs.a_ok.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo "b_ok RAN result=${{ needs.a_ok.result }}"

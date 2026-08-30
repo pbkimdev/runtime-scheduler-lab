@@ -1,0 +1,8 @@
+name: e1
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ${{ vars.TEST_LABEL }}
+    timeout-minutes: 10
+    steps:
+      - run: echo "ImageOS=$ImageOS runner.name=${{ runner.name }} runner.os=${{ runner.os }} runner.arch=${{ runner.arch }}"

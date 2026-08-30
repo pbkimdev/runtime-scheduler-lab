@@ -1,0 +1,8 @@
+name: e14
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ${{ vars.QUEUE_LABEL }}
+    timeout-minutes: 10
+    steps:
+      - run: echo "ImageOS=$ImageOS runner.name=${{ runner.name }}"

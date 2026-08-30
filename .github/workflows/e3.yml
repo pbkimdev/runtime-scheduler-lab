@@ -1,0 +1,8 @@
+name: e3
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ${{ fromJSON(vars.ROUTE_JSON) }}
+    timeout-minutes: 10
+    steps:
+      - run: echo "ImageOS=$ImageOS runner.name=${{ runner.name }} runner.os=${{ runner.os }} runner.arch=${{ runner.arch }}"
