@@ -1,0 +1,10 @@
+# E13: a bare custom label in runs-on, without `self-hosted`, must match a
+# registered self-hosted runner carrying that label.
+name: e13
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: lab-e13
+    timeout-minutes: 5
+    steps:
+      - run: echo "hostname=$(hostname) runner.name=${{ runner.name }} os=$(. /etc/os-release; echo $PRETTY_NAME) labels_requested=lab-e13"
