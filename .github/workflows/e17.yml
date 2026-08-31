@@ -1,0 +1,44 @@
+name: e17
+# Bounded GITHUB_TOKEN relay. Each hop re-dispatches this workflow with the
+# run's own GITHUB_TOKEN, exercising the documented recursion exception for
+# workflow_dispatch (untested constraint C9). hops counts down to 0, so a
+# runaway chain is impossible.
+on:
+  workflow_dispatch:
+    inputs:
+      hops:
+        description: remaining re-dispatches; 0 ends the chain
+        required: true
+        default: "4"
+      sleep_seconds:
+        description: hold before re-dispatching
+        required: true
+        default: "60"
+permissions:
+  actions: write
+concurrency:
+  group: e17
+  cancel-in-progress: false
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HOPS: ${{ inputs.hops }}
+      HOLD: ${{ inputs.sleep_seconds }}
+    steps:
+      - run: |
+          echo "hop run_id=${{ github.run_id }} hops_left=$HOPS utc=$(date -u +%FT%TZ)"
+          sleep "$HOLD"
+          if [ "$HOPS" -gt 0 ]; then
+            if gh workflow run e17.yml -R "$GITHUB_REPOSITORY" \
+                -f hops="$((HOPS - 1))" -f sleep_seconds="$HOLD"; then
+              echo "dispatched next hop utc=$(date -u +%FT%TZ)"
+            else
+              echo "DISPATCH FAILED utc=$(date -u +%FT%TZ)"
+              exit 1
+            fi
+          else
+            echo "chain complete utc=$(date -u +%FT%TZ)"
+          fi
